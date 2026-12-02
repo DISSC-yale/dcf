@@ -72,6 +72,123 @@
 the package, there are many soft standards to try to align with as part
 of building up a source project.</p>
 <div class="section level2">
+<h2 id="new-project-decisions">New Project Decisions<a class="anchor" aria-label="anchor" href="#new-project-decisions"></a>
+</h2>
+<p>When adding a new source project, these are some things to decide on
+beforehand.</p>
+<div class="section level3">
+<h3 id="how-should-the-data-be-collected">How should the data be collected?<a class="anchor" aria-label="anchor" href="#how-should-the-data-be-collected"></a>
+</h3>
+<p>A given source of data may have multiple means of collection, such as
+a static archive, an API which may have multiple endpoints (e.g., for
+single observation versus bulk requests), or rendered web pages.</p>
+<p>In these cases, you should use the means of collection that is most
+efficiently served and that requires least post-processing. Generally,
+this will mean preferring static archives (where you’re downloading
+files directly) to bulk requests to single requests to extracting from a
+web page. Often data that are presented on a web page are served either
+from separate files or from an API; these should be looked for before
+ever scraping data from the HTML.</p>
+<p>Even if there is only one means of collection, you will need to
+decide whether to automate collection or do it manually. Automating
+collection is generally best, but if collection is infrequent (e.g., for
+sources that only update yearly) or complicated (e.g., if data are
+inconsistent and need to be checked and cleaned), it may not be
+worthwhile to automate. In this case, the project should be marked as
+manual in its <code>process.json</code> file.</p>
+<pre class="text"><code>{
+  ...
+  "scripts": [
+    {
+      ...
+      "manual": true
+    }
+  ]
+}</code></pre>
+</div>
+<div class="section level3">
+<h3 id="how-should-the-raw-data-be-stored">How should the raw data be stored?<a class="anchor" aria-label="anchor" href="#how-should-the-raw-data-be-stored"></a>
+</h3>
+<p>Only necessary data should be retained, and ideally, all data should
+be stored in portable, compressed formats.</p>
+<p>If the original data can be fully recreated from the standardized
+data, it may not even be necessary to retain a separate raw copy.</p>
+<p>If raw data are retained, their format should rarely be decided by
+the format they happen to be in originally. At a minimum, original files
+can likely be compressed if they are not already, but it may make sense
+to further standardize or simplify the raw data, as long as long as this
+is not destructive in relevant ways.</p>
+<p>These are some questions you might ask when assessing a new
+source:</p>
+<ol style="list-style-type: decimal">
+<li>Is a raw file needed? (i.e., Would a raw file be meaningfully
+distinct from its standard form?)</li>
+<li>Can any non-CSV or Parquet files be converted to CSV or
+Parquet?</li>
+<li>Can multiple small files be combined?</li>
+<li>Can any rows or columns be safely dropped?</li>
+</ol>
+<p>After answering these questions, if any raw files are over 50 MB,
+these can be split to make smaller files. Ideally, these would be split
+along some meaningful dimension (such as time or location) such that
+they could be stored as a Parquet dataset (e.g., in <a href="https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning#hive-partitioning" class="external-link">Hive
+partitions</a>).</p>
+</div>
+<div class="section level3">
+<h3 id="where-does-the-project-belong">Where does the project belong?<a class="anchor" aria-label="anchor" href="#where-does-the-project-belong"></a>
+</h3>
+<p>By default, new source projects can be added to the main collection
+project, but it may make sense to put a source project in a new
+repository.</p>
+<p>There are two stricter reasons to make a new repository for a source
+project:</p>
+<ol style="list-style-type: decimal">
+<li>If the project is particularly large. Usually the raw data will be
+the biggest part of a project. If you are having to partition the raw
+data to store it, that might be a sign that it should be separate.</li>
+<li>If the project’s non-manual scripts take a long time to run. It may
+be worth looking into any script that takes more than 1 minute to run.
+The build time of the full collection project should stay under 1 hour,
+so the limit on any sub-project will depend on how many projects there
+are and how long the others take.</li>
+</ol>
+<p>Outside of those limitations, there could be several reasons to put a
+project in its own repository:</p>
+<ul>
+<li>It adds new dependencies.</li>
+<li>It adds new resource files.</li>
+<li>It has a lot of custom code that only it uses.</li>
+<li>It runs on a different frequency than other projects.</li>
+<li>It is not used by any of the existing bundle projects.</li>
+</ul>
+<p>In some cases, it may also make sense to make separate collection
+projects that contain multiple source and bundle projects:</p>
+<ul>
+<li>If there are independent clusters of sub-projects. For instance, if
+you have a few source projects feeding into one bundle project, and a
+few other sources feeding into another, and there is no overlap between
+sources, these may make sense as two collection projects.</li>
+<li>If there are independent sets of dependencies or common resources.
+For instance, if multiple source projects use a special software package
+or pull from a source that requires authentication, and a new bundle
+project draws on only those source projects.</li>
+<li>If multiple projects run on a distinct frequency. For instance, if
+some projects are weekly, while others are daily, it might make sense to
+have separate daily and weekly collection projects.</li>
+<li>If there are distinct conceptual clusters. This likely also
+translates to distinct source to bundle project clusters, but it could
+make sense to make separate conceptual projects even if the same sources
+are being used in each project, as long as this doesn’t result in much
+duplicated code. Though if there is special source-specific code being
+used across projects, it might make sense to package it separately
+anyway.</li>
+</ul>
+<p>The decision to make separate repositories is mostly a matter of
+organization, so outside of the stricter reasons, you should think about
+what might make things easier to maintain or use.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="naming">Naming<a class="anchor" aria-label="anchor" href="#naming"></a>
 </h2>
 <p>There are a few general guidelines for naming files:</p>
@@ -126,19 +243,19 @@ for the web, and use gzip otherwise.</p>
 <p>The <code>vroom</code> package, among others, automatically
 compresses when writing, and decompresses when reading, based on the
 file name:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">vroom</span><span class="fu">::</span><span class="fu"><a href="https://vroom.tidyverse.org/reference/vroom.html" class="external-link">vroom</a></span><span class="op">(</span><span class="st">"data.csv.xz"</span><span class="op">)</span></span>
 <span><span class="fu">vroom</span><span class="fu">::</span><span class="fu"><a href="https://vroom.tidyverse.org/reference/vroom_write.html" class="external-link">vroom_write</a></span><span class="op">(</span><span class="va">data</span>, <span class="st">"data.csv.xz"</span>, <span class="st">","</span><span class="op">)</span></span></code></pre></div>
 <p>The some standard functions (like <code>read.csv</code>) now
 automatically decompress, but do not automatically compress, so a
 connection must be used when writing:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"data.csv.xz"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">xzfile</a></span><span class="op">(</span><span class="st">"data.csv.xz"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>If a function doesn’t automatically handle compression extensions,
 but does accept a connection, you can use the <code>gzfile</code>
 function across compression types to read:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">arrow</span><span class="fu">::</span><span class="fu"><a href="https://arrow.apache.org/docs/r/reference/read_delim_arrow.html" class="external-link">read_csv_arrow</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">gzfile</a></span><span class="op">(</span><span class="st">"data.csv.xz"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -166,7 +283,7 @@ once you have a state value, you can store it in the project’s file to
 refer to between runs.</p>
 <p>The most general state would be the hash of the raw files, so an
 <code>ingest.R</code> file might look like this:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># calculate the raw state</span></span>
 <span><span class="va">raw_state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">as.list</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/md5sum.html" class="external-link">md5sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span></span>
 <span>  <span class="st">"raw"</span>,</span>
@@ -246,7 +363,7 @@ written in a way that is sensitive to relevant changes such that they
 fail if breaking changes are made.</p>
 <p>This can be done explicitly, which can make it easier to see what
 went wrong:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># check if the format is as expected</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^\\d{4}-\\d{2}-\\d{2}$"</span>, <span class="va">data</span><span class="op">$</span><span class="va">time</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"time is not in the expected format"</span><span class="op">)</span></span>
@@ -254,7 +371,7 @@ went wrong:</p>
 <p>Though it may also be possibly to handle some variation from the
 source. For instance, this would accept alternate incoming formats but
 produce a consistent output format:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># standardize time format</span></span>
 <span><span class="va">data</span><span class="op">$</span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">data</span><span class="op">$</span><span class="va">time</span>, tryFormats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"%Y-%m-%d"</span>, <span class="st">"%m/%d/%Y"</span><span class="op">)</span><span class="op">)</span>,</span>
