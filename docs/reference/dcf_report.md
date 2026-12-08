@@ -69,7 +69,7 @@ Other data user interface functions:
 ``` r
 report <- dcf_report("dissc-yale/pophive_demo")
 report$date
-#> [1] "2026-11-08 02:10:46"
+#> [1] "2026-12-06 02:11:12"
 jsonlite::toJSON(report$settings, auto_unbox = TRUE, pretty = TRUE)
 #> {
 #>   "name": "pophive",

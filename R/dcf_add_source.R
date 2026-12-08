@@ -112,7 +112,7 @@ dcf_add_source <- function(
     )
   }
   if (!file.exists(paths[[2L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           "#",
@@ -134,7 +134,7 @@ dcf_add_source <- function(
     )
   }
   if (!file.exists(paths[[3L]])) {
-    writeLines("Version: 1.0\n", paths[[3L]])
+    dcf_write_lines("Version: 1.0\n", paths[[3L]])
   }
   if (!file.exists(paths[[4L]])) {
     dcf_datapackage_init(
@@ -167,7 +167,7 @@ dcf_add_source <- function(
     )
   }
   if (!file.exists(paths[[6L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           paste("#", name),
@@ -195,7 +195,7 @@ dcf_add_source <- function(
     if (use_git) {
       dcf_init_git(base_path)
       if (!file.exists(paths[[7L]])) {
-        writeLines(
+        dcf_write_lines(
           paste(
             c(
               "*.Rproj",

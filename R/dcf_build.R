@@ -157,7 +157,7 @@ dcf_build <- function(
         }
       }
     }
-    jsonlite::write_json(
+    dcf_write_json(
       file_log,
       file.path(project_dir, "file_log.json"),
       auto_unbox = TRUE

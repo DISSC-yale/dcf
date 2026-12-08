@@ -58,15 +58,15 @@ if (file.exists(project_file)) {
 #> ── downloading resource <https://data.cdc.gov/resource/3cxc-4k8q> ──────────────
 #> ⠙ processing source NREVSS (../../../pophive/pophive_demo/data/NREVSS/ingest.R)
 #> ℹ metadata: <https://data.cdc.gov/api/views/3cxc-4k8q>
-#> ✔ metadata: <https://data.cdc.gov/api/views/3cxc-4k8q> [4s]
+#> ✔ metadata: <https://data.cdc.gov/api/views/3cxc-4k8q> [404ms]
 #> 
 #> ⠙ processing source NREVSS (../../../pophive/pophive_demo/data/NREVSS/ingest.R)
 #> ℹ data: <https://data.cdc.gov/api/v3/views/3cxc-4k8q/export.csv>
-#> ✔ data: <https://data.cdc.gov/api/v3/views/3cxc-4k8q/export.csv> [4.1s]
+#> ✔ data: <https://data.cdc.gov/api/v3/views/3cxc-4k8q/export.csv> [7.4s]
 #> 
 #> ⠙ processing source NREVSS (../../../pophive/pophive_demo/data/NREVSS/ingest.R)
 #> ℹ compressing data
-#> ✔ compressing data [2.2s]
+#> ✔ compressing data [3s]
 #> 
 #> ⠙ processing source NREVSS (../../../pophive/pophive_demo/data/NREVSS/ingest.R)
 #> Warning: scripts ../../../pophive/pophive_demo/data/NREVSS/ingest.R failed: character
@@ -76,17 +76,12 @@ if (file.exists(project_file)) {
 #> ⠙ processing source gtrends (../../../pophive/pophive_demo/data/gtrends/ingest.…
 #> ✔ processing source gtrends (../../../pophive/pophive_demo/data/gtrends/ingest.…
 #> 
-#> ⠙ processing bundle bundle_respiratory (../../../pophive/pophive_demo/data/bund…
-#> Warning: scripts ../../../pophive/pophive_demo/data/bundle_respiratory/build.R failed:
-#> ../wastewater/standard/data.csv.gz does not exist in current working directory:
-#> F:/Content/Work/Yale/DISSC/pophive/pophive_demo/data/bundle_respiratory.
-#> ✖ processing bundle bundle_respiratory (../../../pophive/pophive_demo/data/bund…
-#> 
-#> ⠙ processing bundle bundle_tall (../../../pophive/pophive_demo/data/bundle_tall…
-#> Warning: scripts ../../../pophive/pophive_demo/data/bundle_tall/build.R failed:
-#> ../wastewater/standard/data.csv.gz does not exist in current working directory:
-#> F:/Content/Work/Yale/DISSC/pophive/pophive_demo/data/bundle_tall.
-#> ✖ processing bundle bundle_tall (../../../pophive/pophive_demo/data/bundle_tall…
+#> ⠙ processing source wastewater (../../../pophive/pophive_demo/data/wastewater/i…
+#> Warning: cannot open URL 'https://www.cdc.gov/wcms/vizdata/NCEZID_DIDRI/RSVStateLevelDownloadCSV.csv': HTTP status was '404 Not Found'
+#> Warning: scripts ../../../pophive/pophive_demo/data/wastewater/ingest.R failed: cannot
+#> open URL
+#> 'https://www.cdc.gov/wcms/vizdata/NCEZID_DIDRI/RSVStateLevelDownloadCSV.csv'
+#> ✖ processing source wastewater (../../../pophive/pophive_demo/data/wastewater/i…
 #> 
 #> 
 #> Checking project NREVSS
@@ -128,12 +123,17 @@ if (file.exists(project_file)) {
 #> 
 #> Checking project gtrends
 #> ⠙ checking file ../../../pophive/pophive_demo/data/gtrends/standard/data.csv.gz
-#> ✖ checking file ../../../pophive/pophive_demo/data/gtrends/standard/data.csv.gz…
+#> ✔ checking file ../../../pophive/pophive_demo/data/gtrends/standard/data.csv.gz…
 #> 
-#>   geography 1 levels were dropped from previous version
+#> 
+#> Checking project wastewater
+#> ⠙ checking file ../../../pophive/pophive_demo/data/wastewater/standard/data.csv…
+#> ✔ checking file ../../../pophive/pophive_demo/data/wastewater/standard/data.csv…
+#> 
 #> 
 #> Checking project wisqars
 #> ⠙ checking file ../../../pophive/pophive_demo/data/wisqars/standard/data.csv.gz
 #> ✔ checking file ../../../pophive/pophive_demo/data/wisqars/standard/data.csv.gz…
 #> 
+#> Error in file(path, "wb"): invalid 'description' argument
 ```

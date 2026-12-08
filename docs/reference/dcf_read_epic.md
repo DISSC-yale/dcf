@@ -51,13 +51,13 @@ writeLines(raw_lines, path)
 dcf_read_epic(basename(path), dirname(path))
 #> $metadata
 #> $metadata$file
-#> [1] "file8e7c12f5246c.csv"
+#> [1] "file6ea0743615a6.csv"
 #> 
 #> $metadata$md5
 #> [1] "7abcea997e7630c84a12284d5abc2b97"
 #> 
 #> $metadata$date_processed
-#> [1] "2026-11-13 15:03:36 EST"
+#> [1] "2026-12-08 17:14:32 EST"
 #> 
 #> $metadata$standard_name
 #> [1] ""

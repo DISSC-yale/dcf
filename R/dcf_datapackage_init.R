@@ -54,7 +54,7 @@ dcf_datapackage_init <- function(
     if (!dir.exists(dir)) {
       dir.create(dir, recursive = TRUE)
     }
-    jsonlite::write_json(
+    dcf_write_json(
       package,
       package_path,
       auto_unbox = TRUE,

@@ -4,6 +4,127 @@ Aside from the stricter standards that are established and checked by
 the package, there are many soft standards to try to align with as part
 of building up a source project.
 
+## New Project Decisions
+
+When adding a new source project, these are some things to decide on
+beforehand.
+
+### How should the data be collected?
+
+A given source of data may have multiple means of collection, such as a
+static archive, an API which may have multiple endpoints (e.g., for
+single observation versus bulk requests), or rendered web pages.
+
+In these cases, you should use the means of collection that is most
+efficiently served and that requires least post-processing. Generally,
+this will mean preferring static archives (where you’re downloading
+files directly) to bulk requests to single requests to extracting from a
+web page. Often data that are presented on a web page are served either
+from separate files or from an API; these should be looked for before
+ever scraping data from the HTML.
+
+Even if there is only one means of collection, you will need to decide
+whether to automate collection or do it manually. Automating collection
+is generally best, but if collection is infrequent (e.g., for sources
+that only update yearly) or complicated (e.g., if data are inconsistent
+and need to be checked and cleaned), it may not be worthwhile to
+automate. In this case, the project should be marked as manual in its
+`process.json` file.
+
+``` text
+{
+  ...
+  "scripts": [
+    {
+      ...
+      "manual": true
+    }
+  ]
+}
+```
+
+### How should the raw data be stored?
+
+Only necessary data should be retained, and ideally, all data should be
+stored in portable, compressed formats.
+
+If the original data can be fully recreated from the standardized data,
+it may not even be necessary to retain a separate raw copy.
+
+If raw data are retained, their format should rarely be decided by the
+format they happen to be in originally. At a minimum, original files can
+likely be compressed if they are not already, but it may make sense to
+further standardize or simplify the raw data, as long as long as this is
+not destructive in relevant ways.
+
+These are some questions you might ask when assessing a new source:
+
+1.  Is a raw file needed? (i.e., Would a raw file be meaningfully
+    distinct from its standard form?)
+2.  Can any non-CSV or Parquet files be converted to CSV or Parquet?
+3.  Can multiple small files be combined?
+4.  Can any rows or columns be safely dropped?
+
+After answering these questions, if any raw files are over 50 MB, these
+can be split to make smaller files. Ideally, these would be split along
+some meaningful dimension (such as time or location) such that they
+could be stored as a Parquet dataset (e.g., in [Hive
+partitions](https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning#hive-partitioning)).
+
+### Where does the project belong?
+
+By default, new source projects can be added to the main collection
+project, but it may make sense to put a source project in a new
+repository.
+
+There are two stricter reasons to make a new repository for a source
+project:
+
+1.  If the project is particularly large. Usually the raw data will be
+    the biggest part of a project. If you are having to partition the
+    raw data to store it, that might be a sign that it should be
+    separate.
+2.  If the project’s non-manual scripts take a long time to run. It may
+    be worth looking into any script that takes more than 1 minute to
+    run. The build time of the full collection project should stay under
+    1 hour, so the limit on any sub-project will depend on how many
+    projects there are and how long the others take.
+
+Outside of those limitations, there could be several reasons to put a
+project in its own repository:
+
+- It adds new dependencies.
+- It adds new resource files.
+- It has a lot of custom code that only it uses.
+- It runs on a different frequency than other projects.
+- It is not used by any of the existing bundle projects.
+
+In some cases, it may also make sense to make separate collection
+projects that contain multiple source and bundle projects:
+
+- If there are independent clusters of sub-projects. For instance, if
+  you have a few source projects feeding into one bundle project, and a
+  few other sources feeding into another, and there is no overlap
+  between sources, these may make sense as two collection projects.
+- If there are independent sets of dependencies or common resources. For
+  instance, if multiple source projects use a special software package
+  or pull from a source that requires authentication, and a new bundle
+  project draws on only those source projects.
+- If multiple projects run on a distinct frequency. For instance, if
+  some projects are weekly, while others are daily, it might make sense
+  to have separate daily and weekly collection projects.
+- If there are distinct conceptual clusters. This likely also translates
+  to distinct source to bundle project clusters, but it could make sense
+  to make separate conceptual projects even if the same sources are
+  being used in each project, as long as this doesn’t result in much
+  duplicated code. Though if there is special source-specific code being
+  used across projects, it might make sense to package it separately
+  anyway.
+
+The decision to make separate repositories is mostly a matter of
+organization, so outside of the stricter reasons, you should think about
+what might make things easier to maintain or use.
+
 ## Naming
 
 There are a few general guidelines for naming files:
@@ -235,8 +356,8 @@ if (anyNA(data$time)) {
   before being merged.
 - Vetting may involve both looking for errors and making broader design
   decisions (such as what to store and how).
-- Ultimately, branches should be squash-merged, and only merged when the
-  changes are needed.
+- Ultimately, branches should generally be squash-merged, and only
+  merged when the changes are needed.
 
 ### Commits
 
@@ -260,26 +381,32 @@ A commit is meaningful if anyone might want to revert to it
 specifically, or associate the state of one file with that of another at
 that point in history.
 
+Some commits may be necessary but not very meaningful, such as if
+something is overlooked in one commit, and immediately addressed in the
+next commit. Ideally these would be avoided, and a checking and testing
+process before commits can help with that.
+
 ### Branches
 
 Branches are means of maintaining separate streams of work, which might
 be useful when working incrementally, or when multiple people are
 working on the same files.
 
-Branches tend to vary in life span. The main branch represents the
+Branches can vary in lifespan. The main branch represents the
 longest-living stream, with other branches ranging from very short-lived
 (e.g., if branches are being used mostly to coordinate work on the main
 branch, but contain smaller changes), to longer-lived (e.g., if a larger
 change is being built up in a branch, to be applied to the main branch
-once completed), to living in parallel to the main branch (e.g., if a
-branch is being used to maintain distinct versions of the code, such as
-development versus production).
+once completed), to living alongside the main branch (e.g., if a branch
+is being used to maintain distinct states of the content, such as
+development versus production versions).
 
 What makes for meaningful commits might differ between a temporary and
 main branch.
 
 - Within a temporary branch, commits might represent work that is
-  incomplete but needs to be preserved while the work is ongoing.
+  incomplete but needs to be preserved while the work is ongoing. These
+  should generally be discarded when the branch is merged.
 - Within the main branch, commits should be complete, and represent work
   that might be useful to revert to in the long term.
 
@@ -292,13 +419,14 @@ Commit histories generally serve two roles:
 2.  To lock external uses of the repository content to a specific
     version.
 
-These roles apply to both code and data, but for data, commit histories
-also work to more efficiently store multiple versions of the same file.
+These roles apply to both code and data, but for data in particular,
+commit histories also work to more efficiently store multiple versions
+of the same file.
 
 Storing multiple versions of a file in a commit history is more
 efficient than storing versions independently, but each version still
 requires some storage.
 
 When a repository is being used to store data, only necessary data
-should be retained, and this should be stored as efficiently as
+should be retained, and those should be stored as efficiently as
 possible.

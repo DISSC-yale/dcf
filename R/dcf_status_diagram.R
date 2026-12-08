@@ -282,7 +282,7 @@ dcf_status_diagram <- function(project_dir = ".", out_file = "status.md") {
     "```"
   )
   if (is.character(out_file) && out_file != "") {
-    writeLines(out, file.path(project_dir, out_file))
+    dcf_write_lines(out, file.path(project_dir, out_file))
   }
   invisible(out)
 }

@@ -111,7 +111,7 @@ dcf_add_bundle <- function(
     )
   )
   if (!file.exists(paths[[1L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           paste("#", name),
@@ -130,10 +130,10 @@ dcf_add_bundle <- function(
     )
   }
   if (!file.exists(paths[[2L]])) {
-    writeLines("Version: 1.0\n", paths[[2L]])
+    dcf_write_lines("Version: 1.0\n", paths[[2L]])
   }
   if (!file.exists(paths[[3L]])) {
-    jsonlite::write_json(
+    dcf_write_json(
       list(
         name = name,
         type = "bundle",
@@ -157,10 +157,10 @@ dcf_add_bundle <- function(
     )
   }
   if (!file.exists(paths[[4L]])) {
-    writeLines("{}\n", paths[[4L]])
+    dcf_write_lines("{}\n", paths[[4L]])
   }
   if (!file.exists(paths[[5L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           "# read data from data source projects",
@@ -173,7 +173,7 @@ dcf_add_bundle <- function(
     )
   }
   if (!file.exists(paths[[6L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           paste("#", name),
@@ -201,7 +201,7 @@ dcf_add_bundle <- function(
     if (use_git) {
       dcf_init_git(base_path)
       if (!file.exists(paths[[7L]])) {
-        writeLines(
+        dcf_write_lines(
           paste(
             c(
               "*.Rproj",

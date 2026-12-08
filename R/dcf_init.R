@@ -67,10 +67,10 @@ dcf_init <- function(
   if (
     !file.exists(paths[[1L]]) && !length(list.files(base_path, "\\.Rproj$"))
   ) {
-    writeLines("Version: 1.0\n", paths[[1L]])
+    dcf_write_lines("Version: 1.0\n", paths[[1L]])
   }
   if (!file.exists(paths[[2L]])) {
-    jsonlite::write_json(
+    dcf_write_json(
       list(
         name = name,
         data_dir = data_dir,
@@ -84,7 +84,7 @@ dcf_init <- function(
     )
   }
   if (!file.exists(paths[[3L]])) {
-    writeLines(
+    dcf_write_lines(
       paste0(
         c(
           paste("#", name),
@@ -110,7 +110,7 @@ dcf_init <- function(
   }
   if (!file.exists(paths[[4L]])) {
     dir.create(dirname(paths[[4L]]), showWarnings = FALSE)
-    writeLines(
+    dcf_write_lines(
       paste(c("library(dcf)", "dcf_build()"), collapse = "\n"),
       paths[[4L]]
     )
@@ -122,7 +122,7 @@ dcf_init <- function(
   if (use_git) {
     dcf_init_git(base_path)
     if (!file.exists(paths[[6L]])) {
-      writeLines(
+      dcf_write_lines(
         paste(
           c(
             "*.Rproj",

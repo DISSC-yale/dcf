@@ -471,7 +471,7 @@ dcf_datapackage_add <- function(
     } else {
       "datapackage.json"
     }
-    jsonlite::write_json(
+    dcf_write_json(
       package,
       if (file.exists(packagename)) {
         packagename

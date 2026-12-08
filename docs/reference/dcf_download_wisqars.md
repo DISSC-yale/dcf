@@ -164,7 +164,7 @@ if (file.exists(file)) {
 #> # A tibble: 1 × 21
 #>   SupressFlag Population     medCost    workCost MedCostAAR workCostAAR CombCost
 #>         <dbl>      <dbl>       <dbl>       <dbl>      <dbl>       <dbl>    <dbl>
-#> 1           0  326838199 3988426712.     2.33e12       10.8       7035.  2.34e12
+#> 1           0  326838199 3988426712.     2.71e12       10.8       8152.  2.71e12
 #> # ℹ 14 more variables: CombCostAAR <dbl>, CombCostRate <dbl>,
 #> #   MedCostRate <dbl>, workCostRate <dbl>, CombCostAvg <dbl>,
 #> #   WorkCostAvg <dbl>, MedCostAvg <dbl>, race_yr <dbl>, deaths <dbl>,

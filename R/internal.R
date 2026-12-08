@@ -1,3 +1,11 @@
+dcf_write_json <- function(obj, path, ...) {
+  dcf_write_lines(jsonlite::toJSON(obj, ...), path)
+}
+dcf_write_lines <- function(lines, path, ...) {
+  con <- file(path, "wb")
+  on.exit(close(con))
+  writeLines(lines, con, ...)
+}
 dcf_attempt_read_json <- function(path, ..., strict = TRUE) {
   contents <- tryCatch(jsonlite::read_json(path, ...), error = function(e) NULL)
   if (is.null(contents)) {
@@ -33,7 +41,6 @@ dcf_init_git <- function(dir) {
     setwd(wd)
   }
 }
-
 dcf_git_versions <- function(file, dir = ".") {
   wd <- setwd(dir)
   on.exit(setwd(wd))

@@ -363,7 +363,7 @@ dcf_measure_info <- function(
     if (verbose) {
       cli::cli_bullets(c(i = "writing info to {.path {path}}"))
     }
-    jsonlite::write_json(built, path, auto_unbox = TRUE, pretty = TRUE)
+    dcf_write_json(built, path, auto_unbox = TRUE, pretty = TRUE)
   }
   if (!is.null(render)) {
     expanded <- list()
@@ -388,7 +388,7 @@ dcf_measure_info <- function(
       if (verbose) {
         cli::cli_bullets(c(i = "writing rendered info to {.path {path}}"))
       }
-      jsonlite::write_json(built, path, auto_unbox = TRUE, pretty = TRUE)
+      dcf_write_json(built, path, auto_unbox = TRUE, pretty = TRUE)
     }
   }
   if (open_after && rstudioapi::isAvailable()) {

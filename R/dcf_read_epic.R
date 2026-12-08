@@ -24,7 +24,7 @@
 #'   "2021,m1,3",
 #'   ",m2,4"
 #' )
-#' writeLines(raw_lines, path)
+#' dcf_write_lines(raw_lines, path)
 #'
 #' # read it in
 #' dcf_read_epic(basename(path), dirname(path))

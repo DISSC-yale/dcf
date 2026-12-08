@@ -102,7 +102,7 @@ dcf_process_epic_staging <- function(
       )
     }
     paths <- file.path(out_dir, paste0(name, ".", c("json", "csv.xz")))
-    jsonlite::write_json(
+    dcf_write_json(
       metadata[[name]],
       paths[[1L]],
       auto_unbox = TRUE,
